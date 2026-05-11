@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SDA Daily Pulse</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+  :root {
+    --navy: #0f2540;
+    --navy-mid: #1a3a5c;
+    --blue: #1d5fa8;
+    --blue-light: #e8f1fb;
+    --blue-pale: #f4f8fd;
+    --green: #1a6b3c;
+    --green-bg: #edf7f1;
+    --amber: #7a4d00;
+    --amber-bg: #fff8e6;
+    --red: #9b1c1c;
+    --red-bg: #fef2f2;
+    --ink: #111827;
+    --ink-mid: #374151;
+    --ink-muted: #6b7280;
+    --ink-faint: #9ca3af;
+    --border: #d1dae8;
+    --border-light: #e5edf7;
+    --surface: #ffffff;
+    --page: #f0f4f9;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--page);
+    color: var(--ink);
+    min-height: 100vh;
+    padding-bottom: 100px;
+  }
+
+  .app-header {
+    background: var(--navy);
+    padding: 20px 20px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.25);
+  }
+  .header-top { display: flex; align-items: center; gap: 10px; }
+  .header-logo {
+    width: 36px; height: 36px;
+    background: var(--blue);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 600; color: #fff;
+    font-family: 'DM Mono', monospace;
+    flex-shrink: 0;
+  }
+  .header-title { font-size: 17px; font-weight: 600; color: #fff; line-height: 1.2; }
+  .header-sub { font-size: 12px; color: #7fa8cc; margin-top: 1px; }
+  .date-row {
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255,255,255,0.07);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+  }
+  .date-row label { font-size: 12px; color: #7fa8cc; font-weight: 500; flex-shrink: 0; }
+  .date-row input {
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    flex: 1;
+    outline: none;
+    min-width: 0;
+  }
+
+  .content { max-width: 680px; margin: 0 auto; padding: 20px 16px 0; }
+
+  .section-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+    border: 1px solid var(--border-light);
+    box-shadow: 0 1px 4px rgba(15,37,64,0.06);
+    overflow: hidden;
+  }
+  .section-head {
+    background: var(--navy);
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-icon { font-size: 18px; }
+  .section-title { font-size: 14px; font-weight: 600; color: #fff; }
+  .section-body { padding: 16px; }
+
+  .sub-head {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--blue);
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border-light);
+    margin-bottom: 14px;
+  }
+  .sub-head.mt { margin-top: 8px; }
+
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-mid);
+    margin-bottom: 6px;
+    letter-spacing: 0.02em;
+  }
+  .field input[type=text],
+  .field input[type=number],
+  .field select,
+  .field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--surface);
+    transition: border-color 0.15s, box-shadow 0.15s;
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(29,95,168,0.1);
+  }
+  .field textarea { resize: vertical; min-height: 72px; line-height: 1.5; }
+  .field select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7280' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 34px;
+  }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .clear-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    background: var(--page);
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border);
+    cursor: pointer;
+    margin-bottom: 14px;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .clear-toggle.active { background: var(--green-bg); border-color: var(--green); }
+  .clear-toggle input[type=checkbox] {
+    width: 18px; height: 18px;
+    accent-color: var(--green);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .clear-toggle-text { font-size: 13px; font-weight: 500; color: var(--ink-mid); }
+  .clear-toggle.active .clear-toggle-text { color: var(--green); }
+  .collapsible.hidden { display: none; }
+
+  .incident-block {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    margin-bottom: 12px;
+    background: var(--blue-pale);
+  }
+  .incident-num {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--blue);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .remove-btn {
+    background: none; border: none;
+    font-size: 18px; color: var(--ink-faint);
+    cursor: pointer; padding: 0 2px; line-height: 1;
+    transition: color 0.15s;
+  }
+  .remove-btn:hover { color: var(--red); }
+  .add-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    padding: 10px;
+    border: 1.5px dashed var(--border);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--blue);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-top: 4px;
+  }
+  .add-btn:hover { border-color: var(--blue); background: var(--blue-light); }
+
+  .status-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .status-pill {
+    flex: 1; min-width: 120px;
+    padding: 12px 8px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border);
+    background: var(--page);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-mid);
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .status-pill:hover { border-color: var(--blue); color: var(--blue); }
+  .status-pill.sel-ok { background: var(--green-bg); border-color: var(--green); color: var(--green); }
+  .status-pill.sel-minor { background: var(--amber-bg); border-color: #c47d00; color: var(--amber); }
+  .status-pill.sel-attn { background: var(--red-bg); border-color: #c53030; color: var(--red); }
+
+  .send-wrap {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(240,244,249,0.96);
+    backdrop-filter: blur(8px);
+    padding: 12px 16px 24px;
+    border-top: 1px solid var(--border);
+    z-index: 200;
+  }
+  .send-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 15px 24px;
+    background: var(--navy);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s, opacity 0.15s;
+    box-shadow: 0 4px 16px rgba(15,37,64,0.25);
+  }
+  .send-btn:active { transform: scale(0.98); }
+  .send-btn:hover { background: var(--navy-mid); }
+  .send-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+  .toast {
+    position: fixed;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 300;
+    white-space: nowrap;
+    pointer-events: none;
+    max-width: 90vw;
+    text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.success { background: var(--green); color: #fff; }
+  .toast.error { background: var(--red); color: #fff; }
+  .toast.info { background: var(--ink); color: #fff; }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-top">
+    <div class="header-logo">SD</div>
+    <div>
+      <div class="header-title">SDA Daily Pulse</div>
+      <div class="header-sub">St. Dominic Agencies · Aluva</div>
+    </div>
+  </div>
+  <div class="date-row">
+    <label for="reportDate">📅</label>
+    <input type="text" id="reportDate" placeholder="e.g. Monday, 9 June 2025" autocomplete="off">
+  </div>
+</header>
+
+<div class="content">
+
+  <!-- SECTION 1 -->
+  <div class="section-card">
+    <div class="section-head">
+      <span class="section-icon">🚚</span>
+      <span class="section-title">Section 1 — Dispatches & Deliveries</span>
+    </div>
+    <div class="section-body">
+
+      <div class="sub-head">Dispatches — goods leaving the godown</div>
+      <div class="two-col">
+        <div class="field">
+          <label>Completed today</label>
+          <input type="number" id="dispatchDone" min="0" placeholder="0">
+        </div>
+        <div class="field">
+          <label>Pending / overdue</label>
+          <input type="number" id="dispatchPending" min="0" placeholder="0">
+        </div>
+      </div>
+      <div class="field">
+        <label>Dispatch issue (if any)</label>
+        <textarea id="dispatchIssue" placeholder="e.g. Vehicle KL07 delayed — driver sick. Alternative arranged for tomorrow. Leave blank if none."></textarea>
+      </div>
+
+      <div class="sub-head mt">Deliveries — confirmed received at destination</div>
+      <div class="two-col">
+        <div class="field">
+          <label>Confirmed today</label>
+          <input type="number" id="deliveryDone" min="0" placeholder="0">
+        </div>
+        <div class="field">
+          <label>Still in transit</label>
+          <input type="number" id="deliveryTransit" min="0" placeholder="0">
+        </div>
+      </div>
+
+      <label class="clear-toggle" id="toggleDelIssue" onclick="toggleClear('delIssues','toggleDelIssue','chkDelClear')">
+        <input type="checkbox" id="chkDelClear">
+        <span class="clear-toggle-text">No delivery issues — all clear</span>
+      </label>
+      <div class="collapsible" id="delIssues">
+        <div id="delIssueList"></div>
+        <button class="add-btn" type="button" onclick="addIncident('del')">＋ Add delivery issue</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SECTION 2 -->
+  <div class="section-card">
+    <div class="section-head">
+      <span class="section-icon">⚠️</span>
+      <span class="section-title">Section 2 — Principal Complaints / Escalations</span>
+    </div>
+    <div class="section-body">
+      <label class="clear-toggle" id="toggleEscIssue" onclick="toggleClear('escIssues','toggleEscIssue','chkEscClear')">
+        <input type="checkbox" id="chkEscClear">
+        <span class="clear-toggle-text">No escalations today — all clear</span>
+      </label>
+      <div class="collapsible" id="escIssues">
+        <div id="escIssueList"></div>
+        <button class="add-btn" type="button" onclick="addIncident('esc')">＋ Add escalation</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3 -->
+  <div class="section-card">
+    <div class="section-head">
+      <span class="section-icon">🔔</span>
+      <span class="section-title">Section 3 — Anything Unusual</span>
+    </div>
+    <div class="section-body">
+      <label class="clear-toggle" id="toggleUnusual" onclick="toggleClear('unusualBody','toggleUnusual','chkUnusualClear')">
+        <input type="checkbox" id="chkUnusualClear">
+        <span class="clear-toggle-text">Nothing unusual today</span>
+      </label>
+      <div class="collapsible" id="unusualBody">
+        <div class="field">
+          <label>What happened?</label>
+          <textarea id="unusualDetail" placeholder="e.g. Government inspector visited Keezhmad godown. All documents shown. No issues raised."></textarea>
+        </div>
+        <div class="field">
+          <label>Action taken / follow-up needed</label>
+          <textarea id="unusualAction" placeholder="e.g. Informed Dominic. Will update tomorrow."></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 4 -->
+  <div class="section-card">
+    <div class="section-head">
+      <span class="section-icon">📊</span>
+      <span class="section-title">Section 4 — Overall Status for Today</span>
+    </div>
+    <div class="section-body">
+      <div class="status-pills">
+        <div class="status-pill" data-val="All good — no issues" onclick="selectStatus(this,'ok')">✅ All good</div>
+        <div class="status-pill" data-val="Minor issues — handled" onclick="selectStatus(this,'minor')">⚠️ Minor issues</div>
+        <div class="status-pill" data-val="Needs your attention" onclick="selectStatus(this,'attn')">🔴 Needs attention</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="send-wrap">
+  <button class="send-btn" id="sendBtn" onclick="sendReport()">
+    ✉️ &nbsp;Send Report to Dominic
+  </button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  emailjs.init('VO_K299a9uPWltnQK');
+
+  let selectedStatus = '';
+  let delCount = 0;
+  let escCount = 0;
+
+  (function () {
+    const d = new Date();
+    const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    document.getElementById('reportDate').value =
+      days[d.getDay()] + ', ' + d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
+    addIncident('del');
+    addIncident('esc');
+  })();
+
+  function selectStatus(el, type) {
+    document.querySelectorAll('.status-pill').forEach(p => p.className = 'status-pill');
+    el.classList.add('sel-' + type);
+    selectedStatus = el.dataset.val;
+  }
+
+  function toggleClear(bodyId, toggleId, chkId) {
+    setTimeout(() => {
+      const chk = document.getElementById(chkId);
+      const body = document.getElementById(bodyId);
+      const toggle = document.getElementById(toggleId);
+      if (chk.checked) {
+        body.classList.add('hidden');
+        toggle.classList.add('active');
+      } else {
+        body.classList.remove('hidden');
+        toggle.classList.remove('active');
+      }
+    }, 0);
+  }
+
+  function addIncident(type) {
+    const isDel = type === 'del';
+    const count = isDel ? ++delCount : ++escCount;
+    const listId = isDel ? 'delIssueList' : 'escIssueList';
+    const id = type + count;
+    const div = document.createElement('div');
+    div.className = 'incident-block';
+    div.id = 'block-' + id;
+
+    const removeBtn = count > 1
+      ? `<button class="remove-btn" onclick="removeBlock('block-${id}')" title="Remove">✕</button>`
+      : '';
+
+    if (isDel) {
+      div.innerHTML = `
+        <div class="incident-num">Issue #${count} ${removeBtn}</div>
+        <div class="two-col">
+          <div class="field">
+            <label>Principal</label>
+            <select id="${id}-principal">
+              <option value="">Select…</option>
+              <option>UPL Limited</option>
+              <option>NATCO Pharma</option>
+              <option>MFL</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Issue type</label>
+            <select id="${id}-type">
+              <option value="">Select…</option>
+              <option>Undelivered — in transit</option>
+              <option>Rejected by dealer</option>
+              <option>Short delivery</option>
+              <option>Wrong goods delivered</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label>Dealer / Destination</label>
+            <input type="text" id="${id}-dealer" placeholder="e.g. Perumbavoor">
+          </div>
+          <div class="field">
+            <label>Quantity affected</label>
+            <input type="text" id="${id}-qty" placeholder="e.g. 2 bags">
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label>Details & action taken</label>
+          <textarea id="${id}-detail" placeholder="e.g. 2 bags short. Checking with transporter. Will confirm tomorrow."></textarea>
+        </div>`;
+    } else {
+      div.innerHTML = `
+        <div class="incident-num">Escalation #${count} ${removeBtn}</div>
+        <div class="two-col">
+          <div class="field">
+            <label>Principal</label>
+            <select id="${id}-principal">
+              <option value="">Select…</option>
+              <option>UPL Limited</option>
+              <option>NATCO Pharma</option>
+              <option>MFL</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Nature of complaint</label>
+            <select id="${id}-type">
+              <option value="">Select…</option>
+              <option>Short / missing quantity</option>
+              <option>Delay in dispatch</option>
+              <option>Damaged goods</option>
+              <option>Documentation error</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label>Details & action taken</label>
+          <textarea id="${id}-detail" placeholder="e.g. UPL called re: 3 bags short. Raised credit note. Informed Dominic."></textarea>
+        </div>`;
+    }
+    document.getElementById(listId).appendChild(div);
+  }
+
+  function removeBlock(id) {
+    const el = document.getElementById(id);
+    if (el) el.remove();
+  }
+
+  function v(id) {
+    const el = document.getElementById(id);
+    return el ? el.value.trim() : '';
+  }
+
+  function showToast(msg, type = 'info', duration = 3500) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast ' + type;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), duration);
+  }
+
+  function collectDelIssues() {
+    if (document.getElementById('chkDelClear').checked) return '  All clear — no issues.';
+    const blocks = document.querySelectorAll('#delIssueList .incident-block');
+    const lines = [];
+    blocks.forEach((b, i) => {
+      const id = b.id.replace('block-', '');
+      const principal = v(id + '-principal');
+      const type = v(id + '-type');
+      const dealer = v(id + '-dealer');
+      const qty = v(id + '-qty');
+      const detail = v(id + '-detail');
+      if (!principal && !type && !detail) return;
+      let line = `  Issue ${i + 1}: ${principal || '—'} | ${type || '—'}`;
+      if (dealer) line += ` | ${dealer}`;
+      if (qty) line += ` | Qty: ${qty}`;
+      if (detail) line += `\n    → ${detail}`;
+      lines.push(line);
+    });
+    return lines.length ? lines.join('\n') : '  None reported.';
+  }
+
+  function collectEscalations() {
+    if (document.getElementById('chkEscClear').checked) return '  All clear — no escalations.';
+    const blocks = document.querySelectorAll('#escIssueList .incident-block');
+    const lines = [];
+    blocks.forEach((b, i) => {
+      const id = b.id.replace('block-', '');
+      const principal = v(id + '-principal');
+      const type = v(id + '-type');
+      const detail = v(id + '-detail');
+      if (!principal && !type && !detail) return;
+      let line = `  Escalation ${i + 1}: ${principal || '—'} | ${type || '—'}`;
+      if (detail) line += `\n    → ${detail}`;
+      lines.push(line);
+    });
+    return lines.length ? lines.join('\n') : '  None reported.';
+  }
+
+  function collectUnusual() {
+    if (document.getElementById('chkUnusualClear').checked) return '  Nothing unusual.';
+    const detail = v('unusualDetail');
+    const action = v('unusualAction');
+    if (!detail) return '  Nothing unusual.';
+    return `  ${detail}` + (action ? `\n    → Action: ${action}` : '');
+  }
+
+  function buildReport() {
+    const date = v('reportDate') || new Date().toDateString();
+    const status = selectedStatus || 'Not specified';
+    const sep = '─'.repeat(42);
+    return `SDA DAILY PULSE REPORT
+Date: ${date}
+${sep}
+
+1. DISPATCHES & DELIVERIES
+${sep}
+DISPATCHES
+  Completed today : ${v('dispatchDone') || '0'}
+  Pending/overdue : ${v('dispatchPending') || '0'}
+  Issue           : ${v('dispatchIssue') || 'None'}
+
+DELIVERIES
+  Confirmed today : ${v('deliveryDone') || '0'}
+  In transit      : ${v('deliveryTransit') || '0'}
+  Issues          :
+${collectDelIssues()}
+
+2. PRINCIPAL ESCALATIONS
+${sep}
+${collectEscalations()}
+
+3. ANYTHING UNUSUAL
+${sep}
+${collectUnusual()}
+
+4. OVERALL STATUS
+${sep}
+  ${status}
+
+${sep}
+Submitted by Magesh | St. Dominic Agencies | Aluva`;
+  }
+
+  async function sendReport() {
+    if (!selectedStatus) {
+      showToast('⚠️ Please select overall status first', 'error');
+      document.querySelectorAll('.section-card')[3].scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+
+    const date = v('reportDate') || new Date().toDateString();
+    const subject = `SDA Daily Pulse — ${date} | ${selectedStatus}`;
+    const message = buildReport();
+
+    const btn = document.getElementById('sendBtn');
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+
+    try {
+      await emailjs.send('service_fv7azuk', 'template_da7b49m', {
+        subject: subject,
+        message: message,
+        from_name: 'Magesh — SDA',
+        reply_to: ''
+      });
+      showToast('✅ Report sent to Dominic!', 'success', 4000);
+      btn.textContent = '✅ Report Sent';
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.innerHTML = '✉️ &nbsp;Send Report to Dominic';
+      }, 4000);
+    } catch (err) {
+      console.error('EmailJS error:', err);
+      showToast('❌ Failed to send. Check connection and try again.', 'error', 5000);
+      btn.disabled = false;
+      btn.innerHTML = '✉️ &nbsp;Send Report to Dominic';
+    }
+  }
+</script>
+</body>
+</html>
